@@ -5,6 +5,9 @@ import { qrMatrix } from "@/lib/qr-matrix.js";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import capturedCSS from "../styles/site.css?raw";
 import { HerbBackground } from "@/components/HerbBackground";
+import { Button } from "@/components/ui/button";
+import { ArrowRight, BookOpen, Sprout } from "lucide-react";
+import { getDailyPlant, millisecondsUntilNextDay } from "@/lib/daily-plant";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [{ title: "Etnoherba - Türkiye Etnobotanik Haritası" }, { name: "description", content: "Türkiye’nin yedi coğrafi bölgesindeki endemik ve yerel bitki türlerini keşfedin." }, { property: "og:title", content: "Etnoherba - Türkiye Etnobotanik Haritası" }, { property: "og:description", content: "Türkiye’nin coğrafi bitki envanteri, tür bilgileri ve QR kodları." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
@@ -41,6 +44,7 @@ function Index() {
       <main className={"w-full \x6dx-auto \x70x-4 \x73m:\x70x-6 \x6cg:\x70x-8 grow [max-width:80rem] [padding-bottom:1.5rem] [padding-top:1.5rem]"}>
         <ImportedSectionTRkiyeEtnobotanikHaritas />
         <GameInvite />
+        <DailyPlant />
         <ImportedSectionKazdaGKnar />
         <ImportedSectionQRKodYazdRma />
       </main>
@@ -48,6 +52,44 @@ function Index() {
     </>
     </HerbContext>
   );
+}
+
+function DailyPlant() {
+  const { state, update } = useHerb();
+  const [featured, setFeatured] = useState<ReturnType<typeof getDailyPlant>>();
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const refresh = () => {
+      const now = Date.now();
+      setFeatured(getDailyPlant(now));
+      clearTimeout(timer);
+      timer = setTimeout(refresh, millisecondsUntilNextDay(now));
+    };
+    const onVisible = () => { if (document.visibilityState === "visible") refresh(); };
+    refresh();
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", refresh);
+    return () => { clearTimeout(timer); document.removeEventListener("visibilitychange", onVisible); window.removeEventListener("focus", refresh); };
+  }, []);
+  if (state.view !== "map-view" || !featured) return null;
+  const { plant, photo, image } = featured;
+  const en = state.lang === "en";
+  return <section className="daily-plant" aria-labelledby="daily-plant-title">
+    <div className="daily-plant-photo">
+      <Button variant="ghost" className="daily-photo-button" onClick={() => openPlant(update, plant.id)} aria-label={en ? "Explore today's plant" : "Günün bitkisini incele"}>
+        <img src={image} alt={plantText(plant, state.lang, "name")} width="960" height="720" loading="lazy" />
+      </Button>
+      <a className="daily-credit" href={photo.page} target="_blank" rel="noreferrer">© {photo.credit} · {photo.license}</a>
+    </div>
+    <div className="daily-plant-copy">
+      <p className="info-eyebrow"><Sprout aria-hidden="true" />{en ? "PLANT OF THE DAY" : "GÜNÜN BİTKİSİ"}</p>
+      <h2 id="daily-plant-title">{plantText(plant, state.lang, "name")}</h2>
+      <p className="daily-latin">{plant.scientificName}</p>
+      <p className="daily-region">{regionName(state.lang, plant.regionId)} · {plant.provinceName}</p>
+      <p>{plantText(plant, state.lang, "description")}</p>
+      <Button className="herb-action" onClick={() => openPlant(update, plant.id)}>{en ? "Explore this plant" : "Bitkiyi incele"}<ArrowRight /></Button>
+    </div>
+  </section>;
 }
 
 function GameInvite() {
@@ -201,7 +243,7 @@ function ImportedHeaderETNOHERBA() {
           <div className={"flex \x62g-botanical-950/\x375 \x62order \x62order-botanical-800 \x66ocus-within:\x62order-emerald-400 \x66ocus-within:\x72ing-2 \x66ocus-within:\x72ing-emerald-400/\x325 rounded-2xl \x70y-2 \x74ransition-all [&]:items-center [padding-left:0.875rem] [padding-right:0.875rem] [transition-property:all] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] [&:focus-within]:[box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0_0_#0000)]"}><i className={"fa-solid fa-magnifying-glass \x74ext-emerald-300/\x380 \x74ext-xs mr-2.5 [flex-shrink:0]"} /><input className={"w-full bg-transparent \x74ext-xs \x73m:\x74ext-sm text-white placeholder-emerald-200/60 \x66ocus:\x6futline-none"} id="plant-search-input" value={state.query} onChange={e => update({ query: e.target.value })} type="text" autoComplete="off" spellCheck="false" placeholder={state.lang === "en" ? "Search plants, Latin name, province or region..." : "Bitki, Latince ad, il veya bölge ara..."} aria-label={state.lang === "en" ? "Search plants or regions" : "Bitki veya bölge ara"} /><button className={"hidden ml-2 \x74ext-emerald-300/\x375 \x68over:\x74ext-white \x74ext-xs p-1 transition-colors"} id="plant-search-clear" type="button" aria-label={state.lang === "en" ? "Clear search" : "Aramayı temizle"} title={state.lang === "en" ? "Clear search" : "Aramayı temizle"}>{"\n                        "}<i className="fa-solid fa-xmark" />{"\n                    "}</button></div>
           <SearchResults />
         </div>
-        <nav className={"flex \x73pace-x-1.\x35 \x73m:\x73pace-x-3 \x74ext-sm \x66ont-medium \x6frder-2 \x6dd:\x6frder-3 [&]:items-center [flex-shrink:0]"}><button className={"\x70x-3 \x73m:\x70x-4 \x70y-2 rounded-xl \x62g-botanical-800 text-emerald-300 transition-colors flex \x73pace-x-2 [&]:items-center"} id="nav-map-view" onClick={() => update({ view: "map-view", query: "" })}>{"\n                    "}<i className="fa-solid fa-map" />{"\n                    "}<span className={"hidden \x6dd:\x69nline"}>{tr("nav.mapFull")}</span>{"\n                    "}<span className={"\x6dd:\x68idden"}>{tr("nav.mapShort")}</span>{"\n                "}</button><button className={"\x70x-3 \x73m:\x70x-4 \x70y-2 rounded-xl \x68over:\x62g-botanical-800 text-botanical-200 transition-colors flex \x73pace-x-2 [&]:items-center"} id="nav-qr-hub-view" onClick={() => update({ view: "qr-hub-view", query: "" })}>{"\n                    "}<i className="fa-solid fa-qrcode" />{"\n                    "}<span className={"hidden \x6dd:\x69nline"}>{tr("nav.qrFull")}</span>{"\n                    "}<span className={"\x6dd:\x68idden"}>{tr("nav.qrShort")}</span>{"\n                "}</button><div className={"language-switcher" + (state.lang === "en" ? " is-en" : "")} role="group" aria-label={state.lang === "en" ? "Language" : "Dil seçimi"}>
+        <nav className={"flex \x73pace-x-1.\x35 \x73m:\x73pace-x-3 \x74ext-sm \x66ont-medium \x6frder-2 \x6dd:\x6frder-3 [&]:items-center [flex-shrink:0]"}><button className={"\x70x-3 \x73m:\x70x-4 \x70y-2 rounded-xl \x62g-botanical-800 text-emerald-300 transition-colors flex \x73pace-x-2 [&]:items-center"} id="nav-map-view" onClick={() => update({ view: "map-view", query: "" })}>{"\n                    "}<i className="fa-solid fa-map" />{"\n                    "}<span className={"hidden \x6dd:\x69nline"}>{tr("nav.mapFull")}</span>{"\n                    "}<span className={"\x6dd:\x68idden"}>{tr("nav.mapShort")}</span>{"\n                "}</button><button className={"\x70x-3 \x73m:\x70x-4 \x70y-2 rounded-xl \x68over:\x62g-botanical-800 text-botanical-200 transition-colors flex \x73pace-x-2 [&]:items-center"} id="nav-qr-hub-view" onClick={() => update({ view: "qr-hub-view", query: "" })}>{"\n                    "}<i className="fa-solid fa-qrcode" />{"\n                    "}<span className={"hidden \x6dd:\x69nline"}>{tr("nav.qrFull")}</span>{"\n                    "}<span className={"\x6dd:\x68idden"}>{tr("nav.qrShort")}</span>{"\n                "}</button><Button asChild variant="ghost" className="info-nav-link"><Link to="/bilgi"><BookOpen /><span>{state.lang === "en" ? "About" : "Bilgi"}</span></Link></Button><div className={"language-switcher" + (state.lang === "en" ? " is-en" : "")} role="group" aria-label={state.lang === "en" ? "Language" : "Dil seçimi"}>
             <span className="language-switcher-thumb" aria-hidden="true" />
             <button type="button" id="lang-btn-tr" aria-pressed={state.lang === "tr"} onClick={() => setLanguage("tr")}>TR</button>
             <button type="button" id="lang-btn-en" aria-pressed={state.lang === "en"} onClick={() => setLanguage("en")}>EN</button>

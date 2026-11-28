@@ -5,3 +5,8 @@
 - [ ] Recover remaining source photos — source hosts rejected 200 of 338 image requests.
 - [ ] Match original scroll/reveal and map motion, floating province pins, use-category cards and conservation bar — not fully reproduced in the bounded repair pass.
 - [x] Bitki harita oyunu (/oyun) + harita altı giriş kartı.
+
+# Bilgi ve günlük keşif
+- [x] Drive belgelerinden kısa kulüp tanıtımıyla /bilgi sayfası ve üst bağlantı ekle.
+- [x] KAL logosunu ve site simgesini Vercel uyumlu ekle.
+- [x] Fotoğraflı Günün Bitkisi bölümünü 24 saatlik değişimle ekle ve doğrula.

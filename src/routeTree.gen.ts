@@ -10,11 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BilgiRouteImport } from './routes/bilgi'
 import { Route as OyunRouteImport } from './routes/oyun'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BilgiRoute = BilgiRouteImport.update({
+  id: '/bilgi',
+  path: '/bilgi',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OyunRoute = OyunRouteImport.update({
@@ -25,27 +31,31 @@ const OyunRoute = OyunRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/bilgi': typeof BilgiRoute
   '/oyun': typeof OyunRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/bilgi': typeof BilgiRoute
   '/oyun': typeof OyunRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/bilgi': typeof BilgiRoute
   '/oyun': typeof OyunRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/oyun'
+  fullPaths: '/' | '/bilgi' | '/oyun'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/oyun'
-  id: '__root__' | '/' | '/oyun'
+  to: '/' | '/bilgi' | '/oyun'
+  id: '__root__' | '/' | '/bilgi' | '/oyun'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BilgiRoute: typeof BilgiRoute
   OyunRoute: typeof OyunRoute
 }
 
@@ -56,6 +66,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bilgi': {
+      id: '/bilgi'
+      path: '/bilgi'
+      fullPath: '/bilgi'
+      preLoaderRoute: typeof BilgiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/oyun': {
@@ -70,6 +87,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BilgiRoute: BilgiRoute,
   OyunRoute: OyunRoute,
 }
 export const routeTree = rootRouteImport

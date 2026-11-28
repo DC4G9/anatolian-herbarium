@@ -33,3 +33,7 @@ use the editor.
 - Generate QR matrices with the browser-safe source library and render them in React so plant links always target the current site.
 
 - Plant photos live as files in public/plant-photos/ (mapped by src/lib/herbarium-media.json), not Lovable CDN assets: the site is deployed on Vercel, where /__l5e/ asset paths do not resolve.
+
+- Keep the daily plant selector browser-safe and deterministic by Türkiye calendar day, using only inventory records with recovered photos; this avoids storage or scheduled jobs for a daily editorial feature.
+- Put informational content on /bilgi without importing a content route into another route; this preserves route code splitting and the original atlas layout.
+- Serve resized institutional logos from public/ alongside other site-owned media so the Vercel deployment does not depend on Lovable asset URLs.
