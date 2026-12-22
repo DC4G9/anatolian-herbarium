@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, Leaf, Map } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { HerbBackground } from "@/components/HerbBackground";
+import { HerbBackground, NatureCredits } from "@/components/HerbBackground";
 
 export const Route = createFileRoute("/bilgi")({
   head: () => ({ meta: [
@@ -59,6 +59,7 @@ function Information() {
         <Button asChild className="herb-action"><Link to="/">{en ? "Explore the plant atlas" : "Bitki atlasını keşfet"}<ArrowRight /></Link></Button>
       </section>
       <p className="information-note">{en ? "Plant uses are shared for educational and cultural purposes, not as medical advice." : "Bitki kullanımları eğitim ve kültürel bilgi amacıyla paylaşılır; tıbbi tavsiye niteliği taşımaz."}</p>
+      <NatureCredits lang={lang} />
     </main>
   </div>;
 }

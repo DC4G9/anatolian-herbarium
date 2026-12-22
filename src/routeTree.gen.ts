@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BilgiRouteImport } from './routes/bilgi'
+import { Route as DedektifRouteImport } from './routes/dedektif'
 import { Route as OyunRouteImport } from './routes/oyun'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +24,11 @@ const BilgiRoute = BilgiRouteImport.update({
   path: '/bilgi',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DedektifRoute = DedektifRouteImport.update({
+  id: '/dedektif',
+  path: '/dedektif',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OyunRoute = OyunRouteImport.update({
   id: '/oyun',
   path: '/oyun',
@@ -32,30 +38,34 @@ const OyunRoute = OyunRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/bilgi': typeof BilgiRoute
+  '/dedektif': typeof DedektifRoute
   '/oyun': typeof OyunRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/bilgi': typeof BilgiRoute
+  '/dedektif': typeof DedektifRoute
   '/oyun': typeof OyunRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/bilgi': typeof BilgiRoute
+  '/dedektif': typeof DedektifRoute
   '/oyun': typeof OyunRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/bilgi' | '/oyun'
+  fullPaths: '/' | '/bilgi' | '/dedektif' | '/oyun'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/bilgi' | '/oyun'
-  id: '__root__' | '/' | '/bilgi' | '/oyun'
+  to: '/' | '/bilgi' | '/dedektif' | '/oyun'
+  id: '__root__' | '/' | '/bilgi' | '/dedektif' | '/oyun'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BilgiRoute: typeof BilgiRoute
+  DedektifRoute: typeof DedektifRoute
   OyunRoute: typeof OyunRoute
 }
 
@@ -75,6 +85,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BilgiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dedektif': {
+      id: '/dedektif'
+      path: '/dedektif'
+      fullPath: '/dedektif'
+      preLoaderRoute: typeof DedektifRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/oyun': {
       id: '/oyun'
       path: '/oyun'
@@ -88,6 +105,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BilgiRoute: BilgiRoute,
+  DedektifRoute: DedektifRoute,
   OyunRoute: OyunRoute,
 }
 export const routeTree = rootRouteImport

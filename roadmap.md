@@ -5,6 +5,7 @@
 - [ ] Recover remaining source photos — source hosts rejected 200 of 338 image requests.
 - [ ] Match original scroll/reveal and map motion, floating province pins, use-category cards and conservation bar — not fully reproduced in the bounded repair pass.
 - [x] Bitki harita oyunu (/oyun) + harita altı giriş kartı.
+- [x] Bitki Dedektifi mikroskop oyunu (/dedektif, TR/EN/JA) + ana sayfa giriş kartı.
 
 # Bilgi ve günlük keşif
 - [x] Drive belgelerinden kısa kulüp tanıtımıyla /bilgi sayfası ve üst bağlantı ekle.
