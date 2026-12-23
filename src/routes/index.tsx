@@ -45,8 +45,7 @@ function Index() {
       <ImportedHeaderETNOHERBA />
       <main className={"w-full \x6dx-auto \x70x-4 \x73m:\x70x-6 \x6cg:\x70x-8 grow [max-width:80rem] [padding-bottom:1.5rem] [padding-top:1.5rem]"}>
         <ImportedSectionTRkiyeEtnobotanikHaritas />
-        <GameInvite />
-        <DetectiveInvite />
+        {state.view === "map-view" && <><GameInvite /><DetectiveInvite /></>}
         <DailyPlant />
         <ImportedSectionKazdaGKnar />
         <ImportedSectionQRKodYazdRma />
@@ -87,7 +86,7 @@ function DailyPlant() {
     <div className="daily-plant-copy">
       <p className="info-eyebrow"><Sprout aria-hidden="true" />{en ? "PLANT OF THE DAY" : "GÜNÜN BİTKİSİ"}</p>
       <h2 id="daily-plant-title">{plantText(plant, state.lang, "name")}</h2>
-      <p className="daily-latin">{plant.scientificName}</p>
+      <p className="daily-latin" lang="la">{plant.scientificName}</p>
       <p className="daily-region">{regionName(state.lang, plant.regionId)} · {plant.provinceName}</p>
       <p>{plantText(plant, state.lang, "description")}</p>
       <Button className="herb-action" onClick={() => openPlant(update, plant.id)}>{en ? "Explore this plant" : "Bitkiyi incele"}<ArrowRight /></Button>
@@ -1008,7 +1007,7 @@ function ImportedSectionKazdaGKnar() {
         <div className={"\x73pace-y-2 [&]:relative [max-width:56rem] [z-index:10]"}>
             <div className={"flex flex-wrap [&]:items-center [gap:0.5rem]"}><span className={"\x70x-3 \x70y-1 rounded-full \x62g-white/\x320 text-white \x74ext-xs \x66ont-bold [letter-spacing:0.05em]"} id="page-region-tag">{regionName(state.lang, plant.regionId) + " • " + (plant.provinceName ?? "")}</span><span className={"\x70x-3 \x70y-1 rounded-full \x62g-emerald-500/\x330 text-emerald-200 \x74ext-xs \x66ont-semibold"} id="page-status-tag">{plantText(plant, state.lang, "status")}</span><span className={"\x70x-3 \x70y-1 rounded-full \x74ext-xs \x66ont-bold"} id="page-cons-tag" /></div>
             <h1 className={"\x66ont-serif \x74ext-3xl \x6dd:\x74ext-5xl \x66ont-bold [letter-spacing:0.025em]"} id="page-turkish-name">{plantText(plant, state.lang, "name")}</h1>
-            <p className={"\x66ont-serif italic \x74ext-lg \x6dd:\x74ext-2xl text-emerald-200 reveal-text"} style={{ "--td": "285ms" } as CSSProperties} id="page-scientific-name">{plant.scientificName}</p>
+            <p className={"\x66ont-serif italic \x74ext-lg \x6dd:\x74ext-2xl text-emerald-200 reveal-text"} style={{ "--td": "285ms" } as CSSProperties} id="page-scientific-name" lang="la">{plant.scientificName}</p>
           </div>
         </div>
         <div className={"p-6 \x6dd:\x70-10 grid grid-cols-1 \x6cg:\x67rid-cols-3 [gap:2rem]"}>
@@ -1065,7 +1064,7 @@ function ImportedSectionKazdaGKnar() {
               <h4 className={"\x66ont-serif \x66ont-bold text-slate-900 \x62order-b \x62order-slate-200 [padding-bottom:0.5rem]"}>{tr("plant.factTitle")}</h4>
               <div className={"\x73pace-y-2 \x74ext-xs"}>
                 <div><span className={"text-slate-400 block \x66ont-bold text-[10px] [&]:uppercase"}>{tr("stats.regions")}</span><span className={"\x66ont-semibold text-slate-800 \x74ext-sm"} id="fact-region">{regionName(state.lang, plant.regionId) + " • " + (plant.provinceName ?? "")}</span></div>
-                <div><span className={"text-slate-400 block \x66ont-bold text-[10px] [&]:uppercase"}>{tr("plant.factLatin")}</span><span className={"\x66ont-serif italic text-slate-800 \x74ext-sm"} id="fact-latin">{plant.scientificName}</span></div>
+                <div><span className={"text-slate-400 block \x66ont-bold text-[10px] [&]:uppercase"}>{tr("plant.factLatin")}</span><span className={"\x66ont-serif italic text-slate-800 \x74ext-sm"} id="fact-latin" lang="la">{plant.scientificName}</span></div>
                 <div><span className={"text-slate-400 block \x66ont-bold text-[10px] [&]:uppercase"}>{tr("plant.factStatus")}</span><span className={"\x66ont-semibold text-emerald-700"} id="fact-status">{plantText(plant, state.lang, "status")}</span></div>
               </div>
             </div>

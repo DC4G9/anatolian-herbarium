@@ -296,7 +296,7 @@
 .game-label { font-size:11px; text-transform:uppercase; letter-spacing:.12em; color:var(--herb-muted); }
 .game-final { font-family:'Cinzel',serif; font-size:clamp(44px,8vw,72px); font-weight:700; line-height:1.05; color:var(--herb-green); }
 .game-rank { font-weight:700; margin-top:4px; }
-.game-record { display:inline-block; margin-bottom:8px; padding:4px 12px; border-radius:999px; font-size:12px; font-weight:800; letter-spacing:.04em; background:oklch(.9 .1 90); color:oklch(.4 .1 70); animation:ehPop .5s .3s cubic-bezier(.34,1.56,.64,1) both; }
+.game-record { display:block; width:fit-content; margin-inline:auto; margin-bottom:8px; padding:4px 12px; border-radius:999px; font-size:12px; font-weight:800; letter-spacing:.04em; background:oklch(.9 .1 90); color:oklch(.4 .1 70); animation:ehPop .5s .3s cubic-bezier(.34,1.56,.64,1) both; }
 
 /* Map feedback */
 .p-wrong { animation:ehWrong .4s ease-out; transform-box:fill-box; transform-origin:center; }
@@ -597,7 +597,7 @@ body { background-color:transparent !important; }
 
 /* Panels */
 #map-view > div:not(.atlas-hero):not(#map-stage):not(.map-pan-controls):not(.grid), #map-view > .grid > div, .catalog-statistics, .daily-plant, .game-invite,
-#plant-page-view > div, #qr-hub-view > div {
+#plant-page-view > div:not(.no-print), #qr-hub-view > div {
   border:1px solid oklch(1 0 0 / .55) !important; box-shadow:0 24px 50px -28px oklch(.12 .05 155 / .75) !important; }
 #map-view > div:not(.atlas-hero):not(#map-stage):not(.map-pan-controls):not(.grid), #map-view > .grid > div, .catalog-statistics, .daily-plant { background:oklch(.99 .008 130 / .93) !important; }
 #map-view > .grid > div { transition:transform .25s ease, box-shadow .25s ease; }
@@ -706,3 +706,6 @@ body { background-color:transparent !important; }
   .mg-map svg { min-height:46vh; }
 }
 @media (prefers-reduced-motion:reduce) { .mg-prints figure, .mg-sizes button { transition:none; } }
+#plant-page-view > .no-print button { box-shadow:0 10px 20px -14px oklch(.1 .05 155 / .9); }
+#plant-page-view > .no-print button:not([class*="emerald"]) { color:oklch(.27 .05 155); background:oklch(.985 .012 130); border-color:transparent; }
+#page-scientific-name { font-family:'Nunito',Georgia,serif; }
