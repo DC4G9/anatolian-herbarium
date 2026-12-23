@@ -12,7 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BilgiRouteImport } from './routes/bilgi'
 import { Route as DedektifRouteImport } from './routes/dedektif'
+import { Route as DuelloRouteImport } from './routes/duello'
+import { Route as KorumaRouteImport } from './routes/koruma'
 import { Route as OyunRouteImport } from './routes/oyun'
+import { Route as PasaportRouteImport } from './routes/pasaport'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -29,9 +32,24 @@ const DedektifRoute = DedektifRouteImport.update({
   path: '/dedektif',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DuelloRoute = DuelloRouteImport.update({
+  id: '/duello',
+  path: '/duello',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KorumaRoute = KorumaRouteImport.update({
+  id: '/koruma',
+  path: '/koruma',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OyunRoute = OyunRouteImport.update({
   id: '/oyun',
   path: '/oyun',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PasaportRoute = PasaportRouteImport.update({
+  id: '/pasaport',
+  path: '/pasaport',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -39,34 +57,56 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/bilgi': typeof BilgiRoute
   '/dedektif': typeof DedektifRoute
+  '/duello': typeof DuelloRoute
+  '/koruma': typeof KorumaRoute
   '/oyun': typeof OyunRoute
+  '/pasaport': typeof PasaportRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/bilgi': typeof BilgiRoute
   '/dedektif': typeof DedektifRoute
+  '/duello': typeof DuelloRoute
+  '/koruma': typeof KorumaRoute
   '/oyun': typeof OyunRoute
+  '/pasaport': typeof PasaportRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/bilgi': typeof BilgiRoute
   '/dedektif': typeof DedektifRoute
+  '/duello': typeof DuelloRoute
+  '/koruma': typeof KorumaRoute
   '/oyun': typeof OyunRoute
+  '/pasaport': typeof PasaportRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/bilgi' | '/dedektif' | '/oyun'
+  fullPaths:
+    '/' | '/bilgi' | '/dedektif' | '/duello' | '/koruma' | '/oyun' | '/pasaport'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/bilgi' | '/dedektif' | '/oyun'
-  id: '__root__' | '/' | '/bilgi' | '/dedektif' | '/oyun'
+  to:
+    '/' | '/bilgi' | '/dedektif' | '/duello' | '/koruma' | '/oyun' | '/pasaport'
+  id:
+    | '__root__'
+    | '/'
+    | '/bilgi'
+    | '/dedektif'
+    | '/duello'
+    | '/koruma'
+    | '/oyun'
+    | '/pasaport'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BilgiRoute: typeof BilgiRoute
   DedektifRoute: typeof DedektifRoute
+  DuelloRoute: typeof DuelloRoute
+  KorumaRoute: typeof KorumaRoute
   OyunRoute: typeof OyunRoute
+  PasaportRoute: typeof PasaportRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -92,11 +132,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DedektifRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/duello': {
+      id: '/duello'
+      path: '/duello'
+      fullPath: '/duello'
+      preLoaderRoute: typeof DuelloRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/koruma': {
+      id: '/koruma'
+      path: '/koruma'
+      fullPath: '/koruma'
+      preLoaderRoute: typeof KorumaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/oyun': {
       id: '/oyun'
       path: '/oyun'
       fullPath: '/oyun'
       preLoaderRoute: typeof OyunRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pasaport': {
+      id: '/pasaport'
+      path: '/pasaport'
+      fullPath: '/pasaport'
+      preLoaderRoute: typeof PasaportRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -106,7 +167,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BilgiRoute: BilgiRoute,
   DedektifRoute: DedektifRoute,
+  DuelloRoute: DuelloRoute,
+  KorumaRoute: KorumaRoute,
   OyunRoute: OyunRoute,
+  PasaportRoute: PasaportRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

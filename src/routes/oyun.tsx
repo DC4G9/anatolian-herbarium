@@ -1,9 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
-import inventory from "@/lib/herbarium-data.json";
-import paths from "@/lib/province-paths.json";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { ProvinceMap } from "@/components/ProvinceMap";
+import { photoOf, plants, plantText, provincePaths, regionName, regionOf, type Lang as Language } from "@/lib/atlas";
 import { judge, pickQuestions, points, rankFor, ROUND_SIZES, MAX_TRIES, type Outcome, type RoundSize } from "@/lib/quiz";
-import media from "@/lib/herbarium-media.json";
 import { HerbBackground, NatureCredits } from "@/components/HerbBackground";
 
 export const Route = createFileRoute("/oyun")({
@@ -17,23 +16,10 @@ export const Route = createFileRoute("/oyun")({
   component: Game,
 });
 
-type Language = "tr" | "en";
-type Photo = { src: string; page: string; credit: string; license: string };
-type Q = { photo?: { image: string; info: Photo } | undefined; region: string; id: string; name: string; nameEn: string; sci: string; province: string; provinceName: string };
-const englishPlants = inventory.english as Record<string, { name?: string }>;
-const mediaFiles = media as Record<string, string>;
-const galleries = inventory.photos as Record<string, Photo[]>;
-function photoOf(id: string): Q["photo"] {
-  const info = galleries[id]?.find(p => mediaFiles[p.src]);
-  return info ? { info, image: mediaFiles[info.src]! } : undefined;
-}
-const regionOf: Record<string, string> = Object.fromEntries(Object.entries(inventory.provinces).flatMap(([region, list]) => Object.keys(list).map(id => [id, region])));
-const regionTitles = inventory.regions as Record<string, { title: string; titleEn: string }>;
-const pool: Q[] = (inventory.plants as { id: string; turkishName: string; scientificName: string; provinceId?: string; provinceName?: string }[])
-  .filter(p => p.provinceId && (paths as Record<string, unknown>)[p.provinceId])
-  .map(p => ({ photo: photoOf(p.id), region: regionOf[p.provinceId!] ?? "", id: p.id, name: p.turkishName, nameEn: englishPlants[p.id]?.name ?? p.turkishName, sci: p.scientificName, province: p.provinceId!, provinceName: p.provinceName ?? p.provinceId! }));
-const provincePaths = paths as Record<string, { name: string; d: string }>;
-const outline = Object.values(provincePaths).map(p => p.d).join("");
+type Q = { photo: ReturnType<typeof photoOf>; region: string; id: string; name: string; nameEn: string; sci: string; province: string; provinceName: string };
+const pool: Q[] = plants
+  .filter(p => p.provinceId && provincePaths[p.provinceId])
+  .map(p => ({ photo: photoOf(p.id), region: regionOf[p.provinceId!] ?? "", id: p.id, name: p.turkishName, nameEn: plantText(p, "en", "name"), sci: p.scientificName, province: p.provinceId!, provinceName: p.provinceName ?? p.provinceId! }));
 const BEST_KEY = "etnoherba-best-score";
 const LANG_KEY = "etnoherba-lang";
 
@@ -43,9 +29,9 @@ const copy = {
     bestTitle: "Bu cihazdaki en yüksek skorun", bestLabel: "En iyi:", soundOn: "Ses açık", soundOff: "Ses kapalı", soundAria: "Ses",
     intro: `Rastgele bir bitki soracağız; yetiştiği ili haritada bul. İlk denemede doğru cevap yeşil, 2. veya 3. denemede sarı olur. ${MAX_TRIES} yanlış tahminden sonra doğru il gösterilir.`,
     rules: ["puan ilk denemede", "puan 2. denemede", "puan 3. denemede", "her seri adımı için (en fazla +50)", "5 saniyenin altında bilirsen"],
-    kicker: "81 il · gerçek bitkiler", hint: "İpucu", hintIs: "Bölge", hintNote: "yarım puan", zoomIn: "Yakınlaştır", zoomOut: "Uzaklaştır", zoomReset: "Haritanın tamamı", find: "Bu bitki hangi ilde yetişir?", open: "Bitki sayfasını aç", rulesTitle: "Puanlama", countPrompt: "Kaç soru olsun?", plants: "bitki", questions: "soru", allPlants: "Tüm bitkiler",
+    kicker: "81 il · gerçek bitkiler", hint: "İpucu", hintIs: "Bölge", hintNote: "yarım puan", find: "Bu bitki hangi ilde yetişir?", open: "Bitki sayfasını aç", rulesTitle: "Puanlama", countPrompt: "Kaç soru olsun?", plants: "bitki", questions: "soru", allPlants: "Tüm bitkiler",
     newRecord: "Yeni rekor", totalScore: "Toplam skor", accuracy: "İsabet", firstTry: "ilk denemede", later: "sonradan", unknown: "bilinemedi", time: "Süre", longestStreak: "En uzun seri",
-    playAgain: "Tekrar oyna", changeCount: "Soru sayısını değiştir", answerReview: "Yanıtlar", question: "Soru", attemptsLeft: "Kalan hak", skip: "Pas geç", correctProvince: "Doğru il", mapAria: "Türkiye illeri haritası",
+    playAgain: "Tekrar oyna", changeCount: "Soru sayısını değiştir", answerReview: "Yanıtlar", question: "Soru", attemptsLeft: "Kalan hak", skip: "Pas geç", correctProvince: "Doğru il",
     roundDone: "Tur tamamlandı", rankNovice: "Çırak Herbaryumcu", rankExplorer: "Botanik Gezgini", rankExpert: "Herbaryum Uzmanı", rankNaturalist: "Anadolu Etnobotanikçisi",
   },
   en: {
@@ -53,9 +39,9 @@ const copy = {
     bestTitle: "Your highest score on this device", bestLabel: "Best:", soundOn: "Sound on", soundOff: "Sound off", soundAria: "Sound",
     intro: `We’ll show you a plant at random; find its province on the map. A first-try answer turns green, a second- or third-try answer turns yellow. After ${MAX_TRIES} wrong guesses, the correct province is revealed.`,
     rules: ["points on the first try", "points on the second try", "points on the third try", "for each streak step (up to +50)", "if you answer in under 5 seconds"],
-    kicker: "81 provinces · real plants", hint: "Hint", hintIs: "Region", hintNote: "half points", zoomIn: "Zoom in", zoomOut: "Zoom out", zoomReset: "Whole map", find: "Which province does this plant grow in?", open: "Open the plant page", rulesTitle: "Scoring", countPrompt: "Choose a round size", plants: "plants", questions: "questions", allPlants: "All plants",
+    kicker: "81 provinces · real plants", hint: "Hint", hintIs: "Region", hintNote: "half points", find: "Which province does this plant grow in?", open: "Open the plant page", rulesTitle: "Scoring", countPrompt: "Choose a round size", plants: "plants", questions: "questions", allPlants: "All plants",
     newRecord: "New record", totalScore: "Total score", accuracy: "Accuracy", firstTry: "first try", later: "after retries", unknown: "not identified", time: "Time", longestStreak: "Longest streak",
-    playAgain: "Play again", changeCount: "Change round size", answerReview: "Answer review", question: "Question", attemptsLeft: "Attempts left", skip: "Skip", correctProvince: "Correct province", mapAria: "Map of the provinces of Türkiye",
+    playAgain: "Play again", changeCount: "Change round size", answerReview: "Answer review", question: "Question", attemptsLeft: "Attempts left", skip: "Skip", correctProvince: "Correct province",
     roundDone: "Round complete", rankNovice: "Herbarium apprentice", rankExplorer: "Botanical explorer", rankExpert: "Herbarium specialist", rankNaturalist: "Anatolian ethnobotanist",
   },
 };
@@ -82,14 +68,6 @@ function useCountUp(value: number, ms = 600) {
   return shown;
 }
 
-const MAP_W = 1566, MAP_H = 704;
-const HOME_VIEW = { k: 1, x: MAP_W / 2, y: MAP_H / 2 };
-type View = typeof HOME_VIEW;
-function clampView({ k, x, y }: View): View {
-  const z = Math.max(1, Math.min(5, k)), w = MAP_W / z / 2, h = MAP_H / z / 2;
-  return { k: z, x: Math.max(w, Math.min(MAP_W - w, x)), y: Math.max(h, Math.min(MAP_H - h, y)) };
-}
-const viewBoxOf = ({ k, x, y }: View) => `${(x - MAP_W / k / 2).toFixed(1)} ${(y - MAP_H / k / 2).toFixed(1)} ${(MAP_W / k).toFixed(1)} ${(MAP_H / k).toFixed(1)}`;
 // Three photographed plants for the start screen; fixed, so server and browser agree.
 const showcase = ["igd-1", "usa-1", "sin-1"].flatMap(id => pool.filter(p => p.id === id && p.photo));
 
@@ -116,8 +94,6 @@ function Game() {
   const [pop, setPop] = useState<string | null>(null);
   const [shake, setShake] = useState(0);
   const [hinted, setHinted] = useState(false);
-  const [view, setView] = useState<View>(HOME_VIEW);
-  const drag = useRef<{ id: number; px: number; py: number; x: number; y: number; moved: boolean } | null>(null);
   const lock = useRef(false);
   const qStart = useRef(0);
   const mapRef = useRef<HTMLDivElement>(null);
@@ -150,34 +126,22 @@ function Game() {
     setTimeout(() => setFx(list => list.filter(f => f.id !== id)), 1100);
   };
 
-  const start = (s: RoundSize) => { setSize(s); setQs(pickQuestions(pool, s)); setI(0); setMisses(0); setWrong([]); setResults({}); setReveal(null); setSecs(0); setStreak(0); setBest(0); setScore(0); setNewRecord(false); setFx([]); setHinted(false); setView(HOME_VIEW); lock.current = false; };
+  const start = (s: RoundSize) => { setSize(s); setQs(pickQuestions(pool, s)); setI(0); setMisses(0); setWrong([]); setResults({}); setReveal(null); setSecs(0); setStreak(0); setBest(0); setScore(0); setNewRecord(false); setFx([]); setHinted(false); lock.current = false; };
   const next = (out: Outcome, e: MouseEvent | null, missCount: number) => {
     if (!q) return; lock.current = true;
     setResults(r => ({ ...r, [q.id]: out }));
     const ns = out === "green" ? streak + 1 : 0; setStreak(ns); setBest(b => Math.max(b, ns));
     const gained = Math.round(points(out, missCount, ns, (performance.now() - qStart.current) / 1000) / (hinted ? 2 : 1));
     if (gained > 0) { setScore(sc => sc + gained); burst(e, "ok", `+${gained}`); setPop(q.province); }
-    setTimeout(() => { setI(n => { if (n + 1 >= qs.length) play("end"); return n + 1; }); setMisses(0); setWrong([]); setReveal(null); setPop(null); setHinted(false); setView(HOME_VIEW); lock.current = false; }, out === "red" ? 1800 : 950);
+    setTimeout(() => { setI(n => { if (n + 1 >= qs.length) play("end"); return n + 1; }); setMisses(0); setWrong([]); setReveal(null); setPop(null); setHinted(false); lock.current = false; }, out === "red" ? 1800 : 950);
   };
   const click = (pid: string, e: MouseEvent | null) => {
-    if (drag.current?.moved) return;
     if (!q || lock.current || wrong.includes(pid)) return;
     const out = judge(pid === q.province, misses);
     if (out === null) { play("bad"); setMisses(m => m + 1); setWrong(w => [...w, pid]); setShake(s => s + 1); burst(e, "bad", "✗"); return; }
     if (out === "red") { play("fail"); setWrong(w => [...w, pid]); setReveal(q.province); setShake(s => s + 1); burst(e, "bad", "✗"); } else play("ok");
     next(out, e, misses);
   };
-  // Zooming and dragging change the visible part of the map, which phones need for small provinces.
-  const zoom = (factor: number) => setView(v => clampView({ ...v, k: v.k * factor }));
-  const grab = (e: PointerEvent) => { drag.current = { id: e.pointerId, px: e.clientX, py: e.clientY, x: view.x, y: view.y, moved: false }; };
-  const pull = (e: PointerEvent) => {
-    const d = drag.current, box = mapRef.current?.getBoundingClientRect();
-    if (!d || d.id !== e.pointerId || !box || e.buttons === 0 || view.k === 1) return;
-    const dx = e.clientX - d.px, dy = e.clientY - d.py;
-    if (Math.hypot(dx, dy) > 6) d.moved = true;
-    if (d.moved) { const s = MAP_W / view.k / box.width; setView(v => clampView({ ...v, x: d.x - dx * s, y: d.y - dy * s })); }
-  };
-  const pressKey = (pid: string) => (e: KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); drag.current = null; click(pid, null); } };
   const colors = useMemo(() => { const c: Record<string, Outcome> = {}; qs.slice(0, i).forEach(x => { const r = results[x.id]; if (r) c[x.province] = r; }); if (q && results[q.id]) c[q.province] = results[q.id]!; return c; }, [qs, i, results, q]);
   const count = (o: Outcome) => Object.values(results).filter(r => r === o).length;
   const accuracy = Math.round(((count("green") + count("yellow") * 0.5) / Math.max(qs.length, 1)) * 100);
@@ -186,7 +150,6 @@ function Game() {
   const locale = lang === "en" ? "en-US" : "tr-TR";
 
   const plantName = (x: Q) => (lang === "en" ? x.nameEn : x.name);
-  const regionTitle = (id: string) => regionTitles[id]?.[lang === "en" ? "titleEn" : "title"] ?? "";
   const playing = size !== null && !done && q;
 
   return (
@@ -256,7 +219,7 @@ function Game() {
                 <small>{t.question} {i + 1}/{qs.length} · {t.find}</small>
                 <h2>{plantName(q)}</h2>
                 <i>{q.sci}</i>
-                {reveal ? <p className="mg-note is-red">{t.correctProvince}: {q.provinceName}</p> : hinted ? <p className="mg-note">{t.hintIs}: {regionTitle(q.region)}</p> : null}
+                {reveal ? <p className="mg-note is-red">{t.correctProvince}: {q.provinceName}</p> : hinted ? <p className="mg-note">{t.hintIs}: {regionName(lang, q.region)}</p> : null}
               </div>
             </div>
             <div className="mg-side">
@@ -269,30 +232,15 @@ function Game() {
           </section>
         )}
 
-        <div className={"mg-map" + (playing ? " is-playing" : "")} ref={mapRef}>
-          <svg viewBox={viewBoxOf(view)} role="group" aria-label={t.mapAria} onPointerDown={grab} onPointerMove={pull} style={{ touchAction: view.k > 1 ? "none" : "manipulation" }}>
-            <defs>
-              <filter id="g-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="4" result="b" /><feFlood floodColor="#0b3b2a" floodOpacity=".55" /><feComposite in2="b" operator="in" /><feMerge><feMergeNode /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-            </defs>
-            {[24, 13, 5].map(width => <path key={width} className="map-sea" strokeWidth={width} d={outline} />)}
-            {Object.entries(provincePaths).map(([id, p]) => (
-              <path key={id} d={p.d} onClick={e => click(id, e)} onKeyDown={pressKey(id)} tabIndex={playing ? 0 : -1} role="button" aria-label={p.name}
-                className={["mg-prov", `r-${regionOf[id]}`, colors[id] ? `p-${colors[id]}` : "", wrong.includes(id) && reveal === null ? "p-wrong" : "", reveal === id ? "p-reveal" : "", pop === id ? "p-pop" : "", playing && hinted && q.region !== regionOf[id] ? "is-out" : ""].join(" ")}>
-                {!playing && <title>{p.name}</title>}
-              </path>))}
-          </svg>
-          <div className="mg-zoom">
-            <button onClick={() => zoom(1.6)} aria-label={t.zoomIn} disabled={view.k >= 5}>+</button>
-            <button onClick={() => zoom(1 / 1.6)} aria-label={t.zoomOut} disabled={view.k <= 1}>−</button>
-            {view.k > 1 && <button className="mg-fit" onClick={() => setView(HOME_VIEW)}>{t.zoomReset}</button>}
-          </div>
+        <ProvinceMap lang={lang} active={Boolean(playing)} resetKey={i} mapRef={mapRef} onPick={click}
+          classFor={id => [colors[id] ? `p-${colors[id]}` : "", wrong.includes(id) && reveal === null ? "p-wrong" : "", reveal === id ? "p-reveal" : "", pop === id ? "p-pop" : "", playing && hinted && q.region !== regionOf[id] ? "is-out" : ""].join(" ")}>
           {fx.map(f => (
             <div key={f.id} className={`game-fx fx-${f.kind}`} style={{ left: f.x, top: f.y }}>
               <span className="fx-text">{f.text}</span>
               {f.kind === "ok" && Array.from({ length: 7 }, (_, k) => <i key={k} className="fx-leaf" style={{ "--a": `${k * (360 / 7) + 10}deg` } as CSSProperties} />)}
             </div>
           ))}
-        </div>
+        </ProvinceMap>
 
         {done && (
           <section className="mg-panel">

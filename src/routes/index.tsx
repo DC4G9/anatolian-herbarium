@@ -9,6 +9,9 @@ import capturedCSS from "../styles/site.css?raw";
 import { HerbBackground, NatureCredits } from "@/components/HerbBackground";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, BookOpen, Sprout } from "lucide-react";
+import { Explore } from "@/components/Explore";
+import { MicroscopeCard } from "@/components/MicroscopeCard";
+import { PassportStamp } from "@/components/PassportStamp";
 import { getDailyPlant, millisecondsUntilNextDay } from "@/lib/daily-plant";
 
 export const Route = createFileRoute("/")({
@@ -19,9 +22,10 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const [state, setState] = useState<HerbState>({ view: "map-view", region: "", province: "", plant: "mar-1", lang: "tr", query: "", photo: 0, filter: "all", copied: false });
+  const scanned = useRef("");
   const update = (patch: Partial<HerbState>) => setState(previous => ({ ...previous, ...patch }));
   useEffect(() => {
-    const readHash = () => { const id = new URLSearchParams(window.location.hash.slice(1)).get("plant"); if (id && plants.some(p => p.id === id)) update({ plant: id, view: "plant-page-view", photo: 0 }); };
+    const readHash = () => { const hash = new URLSearchParams(window.location.hash.slice(1)), id = hash.get("plant"); if (id && plants.some(p => p.id === id)) { scanned.current = hash.has("qr") ? id : ""; update({ plant: id, view: "plant-page-view", photo: 0 }); } };
     readHash(); window.addEventListener("hashchange", readHash); return () => window.removeEventListener("hashchange", readHash);
   }, []);
   useEffect(() => { try { const saved = localStorage.getItem("etnoherba-lang"); if (saved === "tr" || saved === "en") update({ lang: saved }); } catch { /* storage unavailable */ } }, []);
@@ -45,12 +49,13 @@ function Index() {
       <ImportedHeaderETNOHERBA />
       <main className={"w-full \x6dx-auto \x70x-4 \x73m:\x70x-6 \x6cg:\x70x-8 grow [max-width:80rem] [padding-bottom:1.5rem] [padding-top:1.5rem]"}>
         <ImportedSectionTRkiyeEtnobotanikHaritas />
-        {state.view === "map-view" && <><GameInvite /><DetectiveInvite /></>}
+        {state.view === "map-view" && <><Explore lang={state.lang} /></>}
         <DailyPlant />
         <ImportedSectionKazdaGKnar />
         <ImportedSectionQRKodYazdRma />
       </main>
       <ImportedFooter />
+      {state.view === "plant-page-view" && <PassportStamp id={state.plant} scanned={scanned.current === state.plant} lang={state.lang} />}
     </>
     </HerbContext>
   );
@@ -92,36 +97,6 @@ function DailyPlant() {
       <Button className="herb-action" onClick={() => openPlant(update, plant.id)}>{en ? "Explore this plant" : "Bitkiyi incele"}<ArrowRight /></Button>
     </div>
   </section>;
-}
-
-function GameInvite() {
-  const { state } = useHerb();
-  const [best, setBest] = useState(0);
-  const isEn = state.lang === "en";
-  useEffect(() => { try { setBest(Number(localStorage.getItem("etnoherba-best-score")) || 0); } catch { /* private mode */ } }, []);
-  return (
-    <Link to="/oyun" className="game-invite" data-scroll-reveal>
-      <span className="game-invite-text">
-        <b>{isEn ? "Test your knowledge: Plant map game" : "Bilgini test et: Bitki Harita Oyunu"}</b>
-        <small>{isEn ? "We’ll show you a plant at random. Can you find its province? Choose 15, 30, 50, or all plants." : "Haritadaki bitkileri rastgele soruyoruz — yetiştikleri ili bulabilir misin? 15, 30, 50 ya da tüm bitkiler."}</small>
-        {best > 0 && <em>{isEn ? "Best score" : "En iyi skorun"}: {best.toLocaleString(isEn ? "en-US" : "tr-TR")}</em>}
-      </span>
-      <span className="game-btn">{isEn ? "Start game" : "Oyuna başla"} <span className="arrow">→</span></span>
-    </Link>
-  );
-}
-
-function DetectiveInvite() {
-  const isEn = useHerb().state.lang === "en";
-  return (
-    <Link to="/dedektif" className="game-invite" data-scroll-reveal>
-      <span className="game-invite-text">
-        <b>{isEn ? "New: Botanical Detective" : "Yeni: Bitki Dedektifi"}</b>
-        <small>{isEn ? "Find the clues, compare real microscope photos and catch the culprit." : "İpuçlarını bul, gerçek mikroskop fotoğraflarını karşılaştır ve suçluyu yakala."}</small>
-      </span>
-      <span className="game-btn">{isEn ? "Open the case" : "Davayı aç"} <span className="arrow">→</span></span>
-    </Link>
-  );
 }
 
 type NameStoryData = { tr: string; en: string; source?: string; sourceLabel?: { tr: string; en: string } };
@@ -302,7 +277,7 @@ function useAnimatedViewBox(target: string, duration = 750): string {
   return current;
 }
 
-const REGION_LABELS: Record<string, [x: number, y: number]> = { marmara: [262, 238], black_sea: [800, 178], aegean: [262, 432], central_anatolia: [650, 372], mediterranean: [560, 588], eastern_anatolia: [1218, 330], southeastern_anatolia: [1070, 528] };
+const REGION_LABELS: Record<string, [x: number, y: number]> = { marmara: [228, 176], black_sea: [800, 178], aegean: [238, 386], central_anatolia: [650, 372], mediterranean: [560, 588], eastern_anatolia: [1218, 330], southeastern_anatolia: [1140, 491] };
 /** Coloured land, province borders and names. The clickable outlines are drawn on top of it. */
 function AtlasLand({ lang }: { lang: string }) {
   return (
@@ -1022,6 +997,7 @@ function ImportedSectionKazdaGKnar() {
               <h3 className={"\x66ont-serif \x74ext-lg \x66ont-bold text-slate-900 flex \x73pace-x-2 [&]:items-center"}><i className="fa-solid fa-mountain-sun text-emerald-600" /><span>{tr("plant.habitatTitle")}</span></h3>
               <p className={"text-slate-700 \x6ceading-relaxed \x74ext-sm \x6dd:\x74ext-base reveal-text"} style={{ "--td": "285ms" } as CSSProperties} id="page-habitat">{plantText(plant, state.lang, "habitat")}</p>
             </div>
+            <MicroscopeCard key={plant.id} id={plant.id} lang={state.lang} />
             
           </div>
           <div className={"\x73pace-y-6 reveal is-visible"} style={{ "--rd": "100ms" } as CSSProperties}>
@@ -1225,7 +1201,7 @@ function QrCode({id,size}: {id:string;size:number}) {
  const [origin,setOrigin] = useState('');
  useEffect(() => setOrigin(window.location.origin + window.location.pathname),[]);
  if (!origin) return <span className="qr-loading"/>;
- const matrix = qrMatrix(`${origin}#plant=${id}`);
+ const matrix = qrMatrix(`${origin}#plant=${id}&qr=1`);
  const n = matrix.length;
  return <svg width={size} height={size} viewBox={`-4 -4 ${n+8} ${n+8}`} role="img" aria-label={`QR: ${id}`} className="qr-image"><rect x="-4" y="-4" width={n+8} height={n+8} className="qr-paper"/><path className="qr-ink" d={matrix.flatMap((row,y) => row.map((dark,x) => dark ? `M${x},${y}h1v1h-1z` : '')).join('')} /></svg>;
 }
